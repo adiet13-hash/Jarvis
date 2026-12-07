@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071321"><meta name="description" content="JARVIS, tu asistente personal gratuito para iPhone.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>JARVIS · Asistente personal</title>
+<style>
+:root{color-scheme:dark;--bg:#06111e;--panel:#0b1d2e;--line:#17405a;--cyan:#43d9ff;--muted:#91a9bb;--white:#eaf8ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#123d59 0,transparent 55%),var(--bg);color:var(--white);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(760px,100%);margin:auto;padding:calc(22px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom))}
+header{text-align:center;padding:22px 0 18px}.orb{width:112px;height:112px;margin:0 auto 15px;border:1px solid #45dfff;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 18px #25cfff55,inset 0 0 25px #25cfff22;position:relative}.orb:before,.orb:after{content:"";position:absolute;border:1px solid #3bcdf477;border-radius:50%;inset:9px}.orb:after{inset:-8px;border-style:dashed;animation:spin 24s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.orb span{font-size:35px;font-weight:200;color:var(--cyan);text-shadow:0 0 18px var(--cyan)}
+h1{font-size:27px;letter-spacing:7px;margin:0;color:var(--cyan)}.sub{font-size:12px;letter-spacing:2px;color:var(--muted);margin-top:7px}.status{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:7px 12px;border:1px solid var(--line);border-radius:30px;color:#a8e9f8;font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:#48e5a5;box-shadow:0 0 8px #48e5a5}
+.panel{background:linear-gradient(145deg,#0b2032ee,#081725ee);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px;box-shadow:0 12px 35px #0003}.label{font-size:11px;letter-spacing:2px;color:var(--cyan);margin-bottom:12px}.chat{height:min(38vh,330px);min-height:210px;overflow:auto;display:flex;flex-direction:column;gap:12px}.msg{max-width:90%;padding:11px 13px;border-radius:14px;line-height:1.45;font-size:14px;white-space:pre-wrap}.bot{align-self:flex-start;background:#102b40;border:1px solid #1b4a64}.you{align-self:flex-end;background:#123d53;border:1px solid #24718e}.composer{display:flex;gap:8px;margin-top:14px}.composer input{min-width:0;flex:1;background:#061421;border:1px solid #20506a;border-radius:12px;color:white;padding:13px;font-size:16px;outline:none}.composer input:focus{border-color:var(--cyan)}button{border:1px solid #2c8eae;background:#0d344a;color:#dffaff;border-radius:12px;padding:0 15px;font-size:14px}button:active{transform:scale(.97)}.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.tools button{padding:12px 6px;min-height:58px}.small{color:var(--muted);font-size:12px;line-height:1.5}.memory{width:100%;margin-top:10px;padding:12px;text-align:left}.memory textarea{width:100%;min-height:70px;background:#061421;color:white;border:1px solid #20506a;border-radius:10px;padding:10px;font:14px inherit;resize:vertical}.foot{text-align:center;color:#718da1;font-size:11px;margin:20px 0 4px}
+</style></head>
+<body><main>
+<header><div class="orb"><span>J</span></div><h1>J.A.R.V.I.S.</h1><div class="sub">ASISTENTE PERSONAL · PROTOTIPO GRATUITO</div><div class="status"><i class="dot"></i><span>EN LÍNEA · MODO LOCAL</span></div></header>
+<section class="panel"><div class="label">INTERFAZ DE CONVERSACIÓN</div><div id="chat" class="chat" aria-live="polite"><div class="msg bot">Hola. Soy JARVIS, tu asistente personal. Esta versión funciona gratis y directamente en tu iPhone. Puedo responder comandos básicos, leer mis respuestas en voz alta y guardar notas en este dispositivo. ¿En qué te ayudo?</div></div><div class="composer"><input id="entry" autocomplete="off" placeholder="Escribe un mensaje..." aria-label="Mensaje"><button id="send">Enviar</button></div></section>
+<section class="panel"><div class="label">CONTROLES RÁPIDOS</div><div class="tools"><button id="mic">🎙️ Hablar</button><button id="speak">🔊 Voz</button><button id="clear">↺ Limpiar</button></div><p class="small" id="voiceInfo">La voz y el reconocimiento dependen de la compatibilidad y permisos de Safari.</p></section>
+<section class="panel"><div class="label">MEMORIA LOCAL</div><p class="small">Guarda recordatorios o datos no sensibles en este iPhone. No se envían a ningún servidor.</p><textarea id="memory" placeholder="Escribe aquí tus notas..."></textarea><button class="memory" id="save">Guardar memoria</button><div class="small" id="saved"></div></section>
+<div class="foot">JARVIS v0.2 · Sin API · Sin suscripciones · Tus notas permanecen en este navegador</div>
+</main>
+<script>
+const $=id=>document.getElementById(id), chat=$('chat');let lastReply='Hola. ¿Qué necesitas?';
+function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+function respond(q){const s=q.toLowerCase();let a;
+if(/hola|buenos días|buenas/.test(s))a='¡Hola! Estoy operativo. ¿Qué hacemos hoy?';
+else if(/cómo estás|como estas|estado/.test(s))a='Funcionando correctamente en modo local. No tengo conexión a un modelo de inteligencia artificial en esta versión.';
+else if(/hora/.test(s))a='La hora de tu dispositivo es '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})+'.';
+else if(/fecha|día es|dia es/.test(s))a='Hoy es '+new Date().toLocaleDateString('es-ES',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+'.';
+else if(/quién eres|quien eres|jarvis/.test(s))a='Soy JARVIS, tu prototipo de asistente personal. Esta edición es gratuita y local; todavía no utiliza un motor de IA avanzado.';
+else if(/ayuda|puedes hacer/.test(s))a='Puedo saludarte, decirte la fecha y hora, leer respuestas en voz alta y guardar notas localmente. Para respuestas inteligentes, búsquedas web y automatizaciones hará falta conectar servicios externos.';
+else if(/gracias/.test(s))a='A tu servicio.';
+else a='He recibido tu mensaje. En esta versión gratuita todavía no tengo un modelo de IA conectado, así que no puedo razonar sobre esa petición. Sí puedo guardar información en Memoria local.';
+lastReply=a;add(a,'bot');if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(a);u.lang='es-ES';u.rate=1;speechSynthesis.speak(u)}}
+function send(){const v=$('entry').value.trim();if(!v)return;add(v,'you');$('entry').value='';respond(v)}
+$('send').onclick=send;$('entry').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+$('speak').onclick=()=>{if(!window.speechSynthesis)return alert('La voz no está disponible en este navegador.');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastReply);u.lang='es-ES';speechSynthesis.speak(u)};
+$('mic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('voiceInfo').textContent='El reconocimiento de voz no está disponible en este navegador. Puedes escribir tu mensaje.';return}const r=new SR();r.lang='es-ES';r.onresult=e=>{$('entry').value=e.results[0][0].transcript;send()};r.onerror=()=>{$('voiceInfo').textContent='No se pudo acceder al micrófono. Comprueba los permisos de Safari.'};r.start()};
+$('clear').onclick=()=>{chat.innerHTML='';add('Conversación limpia. Sigo aquí.','bot')};
+$('memory').value=localStorage.getItem('jarvis_memory')||'';$('save').onclick=()=>{localStorage.setItem('jarvis_memory',$('memory').value);$('saved').textContent='Memoria guardada en este dispositivo.'};
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
